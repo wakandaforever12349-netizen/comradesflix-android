@@ -23,6 +23,7 @@
   </style>
 </head>
 <body>
+  <audio id="themeMusic" src="./comradesflix-theme.mp3" loop preload="metadata"></audio>
   <div class="page"><div class="grid" aria-hidden="true"></div>
     <div class="shell">
       <header class="topbar">
@@ -46,10 +47,10 @@
     </div>
   </div>
   <script>
-  (()=>{"use strict";const OWNER="wakandaforever12349-netizen",REPO="comradesflix-android",API=`https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`,RELEASES=`https://github.com/${OWNER}/${REPO}/releases/latest`,$=id=>document.getElementById(id);let audioContext,masterGain,ambientNodes=[],soundOn=false;
-    function startSound(){if(soundOn)return;const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;audioContext=audioContext||new AudioCtx();if(audioContext.state==="suspended")audioContext.resume();masterGain=audioContext.createGain();masterGain.gain.value=.045;masterGain.connect(audioContext.destination);[110,164.81].forEach((frequency,index)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=index?"sine":"triangle";osc.frequency.value=frequency;gain.gain.value=index?.18:.28;osc.connect(gain).connect(masterGain);osc.start();ambientNodes.push(osc,gain)});soundOn=true;$("soundToggle").setAttribute("aria-pressed","true");$("soundToggle").setAttribute("aria-label","Turn sound off");$("soundIcon").textContent="◉";$("soundLabel").textContent="Sound on"}
-    function stopSound(){if(!soundOn)return;ambientNodes.forEach(node=>{if(node.stop)try{node.stop()}catch(e){}});ambientNodes=[];if(masterGain)masterGain.disconnect();soundOn=false;$("soundToggle").setAttribute("aria-pressed","false");$("soundToggle").setAttribute("aria-label","Turn sound on");$("soundIcon").textContent="◌";$("soundLabel").textContent="Sound off"}
-    function blip(){if(!soundOn||!audioContext)return;const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;osc.type="sine";osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(760,now+.07);gain.gain.setValueAtTime(.05,now);gain.gain.exponentialRampToValueAtTime(.001,now+.09);osc.connect(gain).connect(masterGain);osc.start(now);osc.stop(now+.1)}
+  (()=>{"use strict";const OWNER="wakandaforever12349-netizen",REPO="comradesflix-android",API=`https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`,RELEASES=`https://github.com/${OWNER}/${REPO}/releases/latest`,$=id=>document.getElementById(id);let audioContext,masterGain,soundOn=false;const themeMusic=$("themeMusic");themeMusic.volume=.24;
+    function startSound(){if(soundOn)return;themeMusic.play().catch(()=>{});soundOn=true;$("soundToggle").setAttribute("aria-pressed","true");$("soundToggle").setAttribute("aria-label","Turn sound off");$("soundIcon").textContent="◉";$("soundLabel").textContent="Sound on"}
+    function stopSound(){themeMusic.pause();soundOn=false;$("soundToggle").setAttribute("aria-pressed","false");$("soundToggle").setAttribute("aria-label","Turn sound on");$("soundIcon").textContent="◌";$("soundLabel").textContent="Sound off"}
+    function blip(){if(!soundOn)return;const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;audioContext=audioContext||new AudioCtx();masterGain=masterGain||audioContext.createGain();masterGain.gain.value=.045;masterGain.connect(audioContext.destination);const osc=audioContext.createOscillator(),gain=audioContext.createGain(),now=audioContext.currentTime;osc.type="sine";osc.frequency.setValueAtTime(520,now);osc.frequency.exponentialRampToValueAtTime(760,now+.07);gain.gain.setValueAtTime(.05,now);gain.gain.exponentialRampToValueAtTime(.001,now+.09);osc.connect(gain).connect(masterGain);osc.start(now);osc.stop(now+.1)}
     $("soundToggle").addEventListener("click",()=>soundOn?stopSound():startSound());document.querySelectorAll("a.btn,.nav a").forEach(link=>link.addEventListener("pointerdown",blip));
     function prettyDate(value){if(!value)return"Latest GitHub release";const d=new Date(value);return Number.isNaN(d.getTime())?"Latest GitHub release":`Released ${d.toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})}`}
     function fallback(message){$("heroVersion").textContent="Latest release on GitHub";$("versionStat").textContent="View";$("releaseDate").textContent="Release details unavailable";$("heroDownload").href=RELEASES;$("status").textContent=message||"Open GitHub for the latest release.";$("status").className="status error"}
